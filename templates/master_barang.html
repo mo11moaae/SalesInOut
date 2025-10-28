@@ -1,0 +1,148 @@
+{% include 'navbar.html' %}
+
+<h1>📦 Master Data Barang</h1>
+<p>Selamat datang, <b>{{ username }}</b> ({{ role }})</p>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div style="padding: 10px; margin: 10px 0; border: 1px solid #ddd; background-color: #f9f9f9;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<h2>🆕 Tambah Data Barang</h2>
+<form method="POST" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; background-color: #f9f9f9;">
+    <table style="width: 100%;">
+        <tr>
+            <td style="padding: 5px;"><label>Kode Barang:</label></td>
+            <td style="padding: 5px;"><input type="text" name="kode_barang" required placeholder="KB001" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Nama Barang:</label></td>
+            <td style="padding: 5px;"><input type="text" name="nama_barang" required placeholder="Nama barang" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Harga Dasar (Rp):</label></td>
+            <td style="padding: 5px;"><input type="number" name="harga_dasar" required min="0" step="0.01" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td colspan="2" style="padding: 15px 5px;">
+                <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">✅ Simpan Data Barang</button>
+            </td>
+        </tr>
+    </table>
+</form>
+
+<h2>📊 Daftar Master Barang</h2>
+<input type="text" id="searchBarang" placeholder="🔍 Cari barang..." style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd;">
+
+{% if barang_data %}
+<table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;" id="barangTable">
+    <tr style="background-color: #f2f2f2;">
+        <th>ID</th>
+        <th>Kode Barang</th>
+        <th>Nama Barang</th>
+        <th>Harga Dasar</th>
+        <th>Dibuat</th>
+        <th>Aksi</th>
+    </tr>
+    {% for barang in barang_data %}
+    <tr>
+        <td>{{ barang[0] }}</td>
+        <td>{{ barang[1] }}</td>
+        <td>{{ barang[2] }}</td>
+        <td>Rp {{ "%.2f"|format(barang[3]) }}</td>
+        <td>{{ barang[4] }}</td>
+        <td>
+            <button onclick="editBarang({{ barang[0] }}, '{{ barang[1] }}', '{{ barang[2] }}', {{ barang[3] }})" 
+                    style="background-color: #2196F3; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px;">✏️ Edit</button>
+            <form method="POST" action="/master/barang/delete/{{ barang[0] }}" style="display: inline;" 
+                  onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
+                <button type="submit" style="background-color: #f44336; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer;">🗑️ Hapus</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p><i>Belum ada data barang.</i></p>
+{% endif %}
+
+<!-- Modal Edit -->
+<div id="editModal" style="display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4);">
+    <div style="background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 50%;">
+        <span onclick="closeModal()" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+        <h3>Edit Data Barang</h3>
+        <form method="POST" action="/master/barang/edit" id="editForm">
+            <input type="hidden" name="barang_id" id="editBarangId">
+            <table style="width: 100%;">
+                <tr>
+                    <td><label>Kode Barang:</label></td>
+                    <td><input type="text" name="kode_barang" id="editKodeBarang" required style="width: 100%; padding: 5px;"></td>
+                </tr>
+                <tr>
+                    <td><label>Nama Barang:</label></td>
+                    <td><input type="text" name="nama_barang" id="editNamaBarang" required style="width: 100%; padding: 5px;"></td>
+                </tr>
+                <tr>
+                    <td><label>Harga Dasar:</label></td>
+                    <td><input type="number" name="harga_dasar" id="editHargaDasar" required step="0.01" style="width: 100%; padding: 5px;"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="padding: 15px 0;">
+                        <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">✅ Update</button>
+                        <button type="button" onclick="closeModal()" style="background-color: #f44336; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-left: 10px;">❌ Batal</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+
+<script>
+// Search functionality
+document.getElementById('searchBarang').addEventListener('keyup', function() {
+    var input = this.value.toLowerCase();
+    var table = document.getElementById('barangTable');
+    var rows = table.getElementsByTagName('tr');
+    
+    for (var i = 1; i < rows.length; i++) {
+        var cells = rows[i].getElementsByTagName('td');
+        var match = false;
+        
+        for (var j = 1; j < 4; j++) { // Search kode, nama, harga
+            if (cells[j] && cells[j].textContent.toLowerCase().indexOf(input) > -1) {
+                match = true;
+                break;
+            }
+        }
+        
+        rows[i].style.display = match ? '' : 'none';
+    }
+});
+
+// Edit modal functions
+function editBarang(id, kode, nama, harga) {
+    document.getElementById('editBarangId').value = id;
+    document.getElementById('editKodeBarang').value = kode;
+    document.getElementById('editNamaBarang').value = nama;
+    document.getElementById('editHargaDasar').value = harga;
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+</script>
+
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+table { margin-top: 10px; }
+th { background-color: #f2f2f2; }
+input, button { font-size: 14px; }
+button:hover { opacity: 0.8; }
+tr:nth-child(even) { background-color: #f9f9f9; }
+</style>

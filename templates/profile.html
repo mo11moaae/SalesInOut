@@ -1,0 +1,12 @@
+{% include 'navbar.html' %}
+
+<h1>Profil</h1>
+<p><b>Username:</b> {{ username }}</p>
+<p><b>Role:</b> {{ role }}</p>
+
+<h2>Ubah Password</h2>
+<form method="POST">
+    <input type="password" name="old_password" placeholder="Password Lama" required><br>
+    <input type="password" name="new_password" placeholder="Password Baru" required><br>
+    <button type="submit">Simpan</button>
+</form>

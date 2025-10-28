@@ -1,0 +1,38 @@
+{% include 'navbar.html' %}
+
+<h1>📊 Dashboard</h1>
+<p>Selamat datang, <b>{{ username }}</b> ({{ role }})</p>
+
+<h2>Ringkasan Umum</h2>
+<ul>
+    <li>Total Pengunjung: <b>{{ total_pengunjung }}</b></li>
+    <li>Total Pembeli: <b>{{ total_pembeli }}</b></li>
+    <li>Total Penjualan: <b>Rp {{ "%.2f"|format(total_penjualan) }}</b></li>
+    <li>Rasio Konversi: <b>{{ konversi }}%</b></li>
+</ul>
+
+<h2>Per Salesman</h2>
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Salesman</th>
+        <th>Total Penjualan</th>
+        <th>Pengunjung</th>
+        <th>Pembeli</th>
+        <th>Konversi (%)</th>
+    </tr>
+    {% for s in per_salesman %}
+    <tr>
+        <td>{{ s[0] }}</td>
+        <td>Rp {{ "%.2f"|format(s[1]) }}</td>
+        <td>{{ s[2] or 0 }}</td>
+        <td>{{ s[3] or 0 }}</td>
+        <td>
+            {% if s[2] and s[2] > 0 %}
+                {{ "%.2f"|format((s[3]/s[2])*100) }}
+            {% else %}
+                0
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>

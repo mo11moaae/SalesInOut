@@ -1,0 +1,96 @@
+{% include 'navbar.html' %}
+
+<h1>📥 Import Data dari Excel</h1>
+<p>Selamat datang, <b>{{ username }}</b> ({{ role }})</p>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div style="padding: 10px; margin: 10px 0; border: 1px solid #ddd; background-color: #f9f9f9;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- Import Barang -->
+    <div style="border: 1px solid #ddd; padding: 20px; background-color: #f9f9f9;">
+        <h2>📦 Import Data Barang</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="import_type" value="barang">
+            <div style="margin-bottom: 15px;">
+                <label><strong>File Excel Barang:</strong></label><br>
+                <input type="file" name="excel_file" accept=".xlsx,.xls" required style="margin-top: 5px; width: 100%; padding: 5px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <small style="color: #666;">
+                    <strong>Format Excel yang diperlukan:</strong><br>
+                    • Kolom 1: kode_barang<br>
+                    • Kolom 2: nama_barang<br>
+                    • Kolom 3: harga_dasar<br>
+                </small>
+            </div>
+            <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+                📦 Import Barang
+            </button>
+        </form>
+    </div>
+
+    <!-- Import Toko -->
+    <div style="border: 1px solid #ddd; padding: 20px; background-color: #f9f9f9;">
+        <h2>🏪 Import Data Toko</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="import_type" value="toko">
+            <div style="margin-bottom: 15px;">
+                <label><strong>File Excel Toko:</strong></label><br>
+                <input type="file" name="excel_file" accept=".xlsx,.xls" required style="margin-top: 5px; width: 100%; padding: 5px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <small style="color: #666;">
+                    <strong>Format Excel yang diperlukan:</strong><br>
+                    • Kolom 1: kode_toko<br>
+                    • Kolom 2: nama_toko<br>
+                    • Kolom 3: alamat<br>
+                </small>
+            </div>
+            <button type="submit" style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+                🏪 Import Toko
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Template Download -->
+<div style="margin-top: 30px; padding: 20px; border: 1px solid #ddd; background-color: #e7f3ff;">
+    <h3>📋 Template Excel</h3>
+    <p>Download template Excel untuk memudahkan import data:</p>
+    <div style="margin-top: 10px;">
+        <a href="/downloads/template_barang.xlsx" style="background-color: #4CAF50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; margin-right: 10px;">
+            📦 Template Barang
+        </a>
+        <a href="/downloads/template_toko.xlsx" style="background-color: #2196F3; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px;">
+            🏪 Template Toko
+        </a>
+    </div>
+</div>
+
+<!-- Petunjuk Import -->
+<div style="margin-top: 20px; padding: 20px; border: 1px solid #ffc107; background-color: #fff3cd;">
+    <h3>⚠️ Petunjuk Import</h3>
+    <ul>
+        <li><strong>Format file:</strong> Excel (.xlsx atau .xls)</li>
+        <li><strong>Maksimal size:</strong> 16MB</li>
+        <li><strong>Header baris pertama</strong> harus sesuai format yang ditentukan</li>
+        <li><strong>Kode barang/toko</strong> harus unik (akan di-replace jika sudah ada)</li>
+        <li><strong>Harga dasar</strong> harus berformat angka</li>
+        <li><strong>Backup data</strong> sebelum import untuk keamanan</li>
+    </ul>
+</div>
+
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+button:hover { opacity: 0.8; }
+a:hover { opacity: 0.8; }
+input[type="file"] { border: 1px solid #ddd; }
+</style>

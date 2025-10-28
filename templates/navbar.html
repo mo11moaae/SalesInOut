@@ -1,0 +1,27 @@
+<div style="background:#333; padding:10px;">
+    <a href="/" style="color:white; margin-right:15px;">🏠 Dashboard</a>
+    
+    {% if session.get("role") in ["superadmin", "penjualan", "viewer"] %}
+        <a href="/penjualan" style="color:white; margin-right:15px;">💰 Penjualan</a>
+    {% endif %}
+    
+    {% if session.get("role") in ["superadmin", "pembelian", "viewer"] %}
+        <a href="/pembelian" style="color:white; margin-right:15px;">🛒 Pembelian</a>
+    {% endif %}
+    
+    {% if session.get("role") in ["superadmin", "viewer"] %}
+        <a href="/transaksi" style="color:white; margin-right:15px;">📋 Transaksi</a>
+    {% endif %}
+    
+    <a href="/profile" style="color:white; margin-right:15px;">👤 Profil</a>
+    
+    {% if session.get("role") == "superadmin" %}
+        <a href="/users" style="color:white; margin-right:15px;">⚙️ Manajemen User</a>
+        <a href="/master/barang" style="color:white; margin-right:15px;">📦 Master Barang</a>
+        <a href="/master/toko" style="color:white; margin-right:15px;">🏪 Master Toko</a>
+        <a href="/master/user_link" style="color:white; margin-right:15px;">🔗 User Link</a>
+        <a href="/master/import" style="color:white; margin-right:15px;">📥 Import Excel</a>
+    {% endif %}
+    
+    <a href="/logout" style="color:white;">🚪 Logout</a>
+</div>

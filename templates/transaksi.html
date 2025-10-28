@@ -1,0 +1,87 @@
+{% include 'navbar.html' %}
+
+<h1>📋 Daftar Semua Transaksi</h1>
+<p>Selamat datang, <b>{{ username }}</b> ({{ role }})</p>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div style="padding: 10px; margin: 10px 0; border: 1px solid #ddd; background-color: #f9f9f9;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<h2>📊 Transaksi Terbaru (100 Terakhir)</h2>
+{% if transaksi_data %}
+<table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <tr style="background-color: #f2f2f2;">
+        <th>ID</th>
+        <th>Tanggal</th>
+        <th>Jenis</th>
+        <th>Toko</th>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Harga</th>
+        <th>Diskon</th>
+        <th>Total</th>
+        <th>Pengunjung</th>
+        <th>Pembeli</th>
+        <th>Salesman/PIC</th>
+        {% if role == 'superadmin' %}
+        <th>Aksi</th>
+        {% endif %}
+    </tr>
+    {% for data in transaksi_data %}
+    <tr>
+        <td>{{ data[0] }}</td>
+        <td>{{ data[1] }}</td>
+        <td>
+            {% if data[10] == 'penjualan' %}
+                <span style="color: green; font-weight: bold;">💰 JUAL</span>
+            {% else %}
+                <span style="color: blue; font-weight: bold;">🛒 BELI</span>
+            {% endif %}
+        </td>
+        <td>{{ data[2] }}</td>
+        <td>{{ data[3] }}</td>
+        <td>{{ data[4] }}</td>
+        <td>Rp {{ "%.2f"|format(data[5]) }}</td>
+        <td>{{ data[6] }}%</td>
+        <td>Rp {{ "%.2f"|format(data[4] * data[5] * (1 - data[6]/100)) }}</td>
+        <td>{{ data[7] or '-' }}</td>
+        <td>{{ data[8] or '-' }}</td>
+        <td>{{ data[9] }}</td>
+        {% if role == 'superadmin' %}
+        <td>
+            <form method="POST" action="/transaksi/delete/{{ data[0] }}" style="display: inline;" 
+                  onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                <button type="submit" style="background-color: #f44336; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">🗑️ Hapus</button>
+            </form>
+        </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+</table>
+
+<div style="margin-top: 20px; padding: 15px; background-color: #e7f3ff; border: 1px solid #bee5eb;">
+    <h3>📈 Ringkasan Quick Stats:</h3>
+    <p><strong>Total Transaksi:</strong> {{ transaksi_data|length }}</p>
+    {% set total_penjualan = transaksi_data | selectattr('10', 'equalto', 'penjualan') | list | length %}
+    {% set total_pembelian = transaksi_data | selectattr('10', 'equalto', 'pembelian') | list | length %}
+    <p><strong>Transaksi Penjualan:</strong> {{ total_penjualan }}</p>
+    <p><strong>Transaksi Pembelian:</strong> {{ total_pembelian }}</p>
+</div>
+
+{% else %}
+<p><i>Belum ada data transaksi.</i></p>
+{% endif %}
+
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+table { margin-top: 10px; }
+th { background-color: #f2f2f2; }
+button:hover { opacity: 0.8; }
+tr:nth-child(even) { background-color: #f9f9f9; }
+</style>

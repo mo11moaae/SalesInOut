@@ -1,0 +1,205 @@
+{% include 'navbar.html' %}
+
+<h1>🛒 Input Data Pembelian</h1>
+<p>Selamat datang, <b>{{ username }}</b> ({{ role }})</p>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div style="padding: 10px; margin: 10px 0; border: 1px solid #ddd; background-color: #f9f9f9;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if role in ['superadmin', 'pembelian'] %}
+<h2>🆕 Tambah Data Pembelian</h2>
+<form method="POST" style="margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; background-color: #f9f9f9;">
+    <table style="width: 100%;">
+        <tr>
+            <td style="padding: 5px;"><label>Tanggal:</label></td>
+            <td style="padding: 5px;"><input type="date" name="tanggal" required style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Toko/Supplier:</label></td>
+            <td style="padding: 5px;">
+                <input type="text" id="tokoSearch" placeholder="🔍 Cari nama toko/supplier atau kode..." style="width: 100%; padding: 5px;" onkeyup="searchToko(this.value)">
+                <input type="hidden" name="toko" id="selectedToko" required>
+                <div id="tokoResults" style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; display: none; background: white; position: absolute; z-index: 100; width: 100%;"></div>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Item:</label></td>
+            <td style="padding: 5px;">
+                <input type="text" id="itemSearch" placeholder="🔍 Cari nama item atau kode..." style="width: 100%; padding: 5px;" onkeyup="searchItem(this.value)">
+                <input type="hidden" name="item" id="selectedItem" required>
+                <div id="itemResults" style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; display: none; background: white; position: absolute; z-index: 100; width: 100%;"></div>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Quantity (pcs):</label></td>
+            <td style="padding: 5px;"><input type="number" name="qty" required min="1" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Harga per item (Rp):</label></td>
+            <td style="padding: 5px;"><input type="number" name="harga" required min="0" step="0.01" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>Diskon (%):</label></td>
+            <td style="padding: 5px;"><input type="number" name="diskon" min="0" max="100" step="0.01" value="0" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px;"><label>PIC/Buyer:</label></td>
+            <td style="padding: 5px;"><input type="text" name="salesman" required placeholder="Nama PIC/Buyer" style="width: 100%; padding: 5px;"></td>
+        </tr>
+        <tr>
+            <td colspan="2" style="padding: 15px 5px;">
+                <button type="submit" style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">✅ Simpan Data Pembelian</button>
+            </td>
+        </tr>
+    </table>
+</form>
+{% endif %}
+
+<h2>📦 Data Pembelian Terbaru (50 Terakhir)</h2>
+{% if pembelian_data %}
+<table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <tr style="background-color: #f2f2f2;">
+        <th>ID</th>
+        <th>Tanggal</th>
+        <th>Toko/Supplier</th>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Harga</th>
+        <th>Diskon</th>
+        <th>Total</th>
+        <th>PIC/Buyer</th>
+    </tr>
+    {% for data in pembelian_data %}
+    <tr>
+        <td>{{ data[0] }}</td>
+        <td>{{ data[1] }}</td>
+        <td>{{ data[2] }}</td>
+        <td>{{ data[3] }}</td>
+        <td>{{ data[4] }}</td>
+        <td>Rp {{ "%.2f"|format(data[5]) }}</td>
+        <td>{{ data[6] }}%</td>
+        <td>Rp {{ "%.2f"|format(data[4] * data[5] * (1 - data[6]/100)) }}</td>
+        <td>{{ data[9] }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p><i>Belum ada data pembelian.</i></p>
+{% endif %}
+
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+table { margin-top: 10px; }
+th { background-color: #f2f2f2; }
+input, select, button { font-size: 14px; }
+button:hover { opacity: 0.8; }
+.search-result-item {
+    padding: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+.search-result-item:hover {
+    background-color: #f0f0f0;
+}
+</style>
+
+<script>
+let searchTimeout;
+
+function searchToko(query) {
+    clearTimeout(searchTimeout);
+    if (query.length < 2) {
+        document.getElementById('tokoResults').style.display = 'none';
+        return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+        fetch(`/api/search/toko?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                const resultsDiv = document.getElementById('tokoResults');
+                resultsDiv.innerHTML = '';
+                
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach(toko => {
+                        const div = document.createElement('div');
+                        div.className = 'search-result-item';
+                        div.innerHTML = `<strong>${toko.kode}</strong> - ${toko.nama}`;
+                        div.onclick = () => selectToko(toko.id, `${toko.kode} - ${toko.nama}`);
+                        resultsDiv.appendChild(div);
+                    });
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.style.display = 'none';
+                }
+            });
+    }, 300);
+}
+
+function selectToko(id, name) {
+    document.getElementById('tokoSearch').value = name;
+    document.getElementById('selectedToko').value = name;
+    document.getElementById('tokoResults').style.display = 'none';
+}
+
+function searchItem(query) {
+    clearTimeout(searchTimeout);
+    if (query.length < 2) {
+        document.getElementById('itemResults').style.display = 'none';
+        return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+        fetch(`/api/search/barang?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                const resultsDiv = document.getElementById('itemResults');
+                resultsDiv.innerHTML = '';
+                
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'search-result-item';
+                        div.innerHTML = `<strong>${item.kode}</strong> - ${item.nama} <small>(Rp ${item.harga.toFixed(2)})</small>`;
+                        div.onclick = () => selectItem(item.id, `${item.kode} - ${item.nama}`, item.harga);
+                        resultsDiv.appendChild(div);
+                    });
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.style.display = 'none';
+                }
+            });
+    }, 300);
+}
+
+function selectItem(id, name, harga) {
+    document.getElementById('itemSearch').value = name;
+    document.getElementById('selectedItem').value = name;
+    document.getElementById('itemResults').style.display = 'none';
+    // Auto-fill harga dengan harga dasar
+    document.querySelector('input[name="harga"]').value = harga;
+}
+
+// Hide dropdowns when clicking outside
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('#tokoSearch') && !event.target.closest('#tokoResults')) {
+        document.getElementById('tokoResults').style.display = 'none';
+    }
+    if (!event.target.closest('#itemSearch') && !event.target.closest('#itemResults')) {
+        document.getElementById('itemResults').style.display = 'none';
+    }
+});
+
+// Set today's date as default
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="tanggal"]').value = today;
+});
+</script>
